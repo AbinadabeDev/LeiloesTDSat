@@ -149,7 +149,12 @@ public class cadastroVIEW extends javax.swing.JFrame {
         produto.setStatus(status);
         
         ProdutosDAO produtodao = new ProdutosDAO();
-        produtodao.cadastrarProduto(produto);
+        try {
+            produtodao.cadastrarProduto(produto);
+        } catch (java.sql.SQLException ex) {
+            java.util.logging.Logger.getLogger(cadastroVIEW.class.getName())
+                    .log(java.util.logging.Level.SEVERE, "Falha no cadastro", ex);
+        }
         
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
