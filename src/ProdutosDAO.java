@@ -19,18 +19,31 @@ public class ProdutosDAO {
     }
 
     public ArrayList<ProdutosDTO> listarProdutos() throws SQLException {
-        String sql = "SELECT id, nome, valor, status FROM produtos ORDER BY id";
+        return consultarProdutos(null);
+    }
+
+    public ArrayList<ProdutosDTO> listarProdutosVendidos() throws SQLException {
+        return consultarProdutos("Vendido");
+    }
+
+    private ArrayList<ProdutosDTO> consultarProdutos(String status) throws SQLException {
+        String sql = "SELECT id, nome, valor, status FROM produtos"
+                + (status == null ? "" : " WHERE status = ?") + " ORDER BY id";
         ArrayList<ProdutosDTO> produtos = new ArrayList<>();
         try (Connection conn = new conectaDAO().connectDB();
-             PreparedStatement prep = conn.prepareStatement(sql);
-             ResultSet resultado = prep.executeQuery()) {
-            while (resultado.next()) {
-                ProdutosDTO produto = new ProdutosDTO();
-                produto.setId(resultado.getInt("id"));
-                produto.setNome(resultado.getString("nome"));
-                produto.setValor(resultado.getInt("valor"));
-                produto.setStatus(resultado.getString("status"));
-                produtos.add(produto);
+             PreparedStatement prep = conn.prepareStatement(sql)) {
+            if (status != null) {
+                prep.setString(1, status);
+            }
+            try (ResultSet resultado = prep.executeQuery()) {
+                while (resultado.next()) {
+                    ProdutosDTO produto = new ProdutosDTO();
+                    produto.setId(resultado.getInt("id"));
+                    produto.setNome(resultado.getString("nome"));
+                    produto.setValor(resultado.getInt("valor"));
+                    produto.setStatus(resultado.getString("status"));
+                    produtos.add(produto);
+                }
             }
         }
         return produtos;
