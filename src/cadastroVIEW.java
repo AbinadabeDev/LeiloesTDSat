@@ -140,22 +140,33 @@ public class cadastroVIEW extends javax.swing.JFrame {
     }//GEN-LAST:event_cadastroNomeActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        ProdutosDTO produto = new ProdutosDTO();
-        String nome = cadastroNome.getText();
-        String valor = cadastroValor.getText();
-        String status = "A Venda";
-        produto.setNome(nome);
-        produto.setValor(Integer.parseInt(valor));
-        produto.setStatus(status);
-        
-        ProdutosDAO produtodao = new ProdutosDAO();
-        try {
-            produtodao.cadastrarProduto(produto);
-        } catch (java.sql.SQLException ex) {
-            java.util.logging.Logger.getLogger(cadastroVIEW.class.getName())
-                    .log(java.util.logging.Level.SEVERE, "Falha no cadastro", ex);
+        String nome = cadastroNome.getText().trim();
+        if (nome.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Informe o nome do produto.",
+                    "Cadastro", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
         }
-        
+        try {
+            int valor = Integer.parseInt(cadastroValor.getText().trim());
+            if (valor <= 0) {
+                throw new NumberFormatException();
+            }
+            ProdutosDTO produto = new ProdutosDTO();
+            produto.setNome(nome);
+            produto.setValor(valor);
+            produto.setStatus("A Venda");
+            new ProdutosDAO().cadastrarProduto(produto);
+            javax.swing.JOptionPane.showMessageDialog(this, "Produto cadastrado com sucesso!");
+            cadastroNome.setText("");
+            cadastroValor.setText("");
+            cadastroNome.requestFocusInWindow();
+        } catch (NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Informe um valor inteiro positivo.",
+                    "Cadastro", javax.swing.JOptionPane.WARNING_MESSAGE);
+        } catch (java.sql.SQLException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Não foi possível cadastrar o produto: " + ex.getMessage(),
+                    "Erro no cadastro", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosActionPerformed
